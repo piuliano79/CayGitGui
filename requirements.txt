@@ -1,0 +1,4 @@
+# Python dependencies of cayGitGui (pip install -r requirements.txt).
+# On Debian/Ubuntu you can use the system package instead: sudo apt install python3-pyqt6
+# Also needed, outside pip: git >= 2.31 and, for SSH remotes, OpenSSH >= 8.4.
+PyQt6>=6.4
