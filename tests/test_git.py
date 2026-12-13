@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from caygitgui.git.diff import hunk_patch, parse_hunks
+from caygitgui.git.diff import hunk_patch, number_lines, parse_hunks
 from caygitgui.git.graph import layout
 from caygitgui.git.repo import (
     Commit, GitError, Repository, _git_env, gitignore_pattern, init_repo, is_https_auth_error,
@@ -25,6 +25,27 @@ def sh_out(cwd, *args):
 def write(path, text):
     with open(path, "w") as f:
         f.write(text)
+
+
+class TestDiffLineNumbers(unittest.TestCase):
+    DIFF = (
+        "diff --git a/f b/f\nindex 1..2 100644\n--- a/f\n+++ b/f\n"
+        "@@ -14,4 +15,5 @@ def foo():\n ctx\n-old\n+new1\n+new2\n ctx\n\\ No newline at end of file\n"
+        "@@ -30,2 +31,0 @@\n-gone\n-gone\n"
+        "diff --git a/g b/g\n--- a/g\n+++ b/g\n@@ -1 +1 @@\n-a\n+b\n")
+
+    def test_numbers(self):
+        n = number_lines(self.DIFF)
+        self.assertEqual(len(n), len(self.DIFF.split("\n")))
+        h = n[4].hunk
+        self.assertEqual((h.number, h.first, h.last, h.context), (1, 15, 19, "def foo():"))
+        self.assertEqual([(x.old, x.new) for x in n[5:10]],
+                         [(14, 15), (15, None), (None, 16), (None, 17), (16, 18)])
+        self.assertEqual((n[10].old, n[10].new), (None, None))  # "\ No newline"
+        h2 = n[11].hunk  # pure deletion: range of the old file
+        self.assertEqual((h2.number, h2.first, h2.last), (2, 30, 31))
+        h3 = n[17].hunk  # second file restarts the count
+        self.assertEqual((h3.number, h3.first, h3.last), (1, 1, 1))
 
 
 class TestErrorExplanations(unittest.TestCase):

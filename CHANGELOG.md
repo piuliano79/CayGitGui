@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - Screenshots in the README, regenerated with `tools/screenshots.py`.
 - `CHANGELOG.md` and `CONTRIBUTING.md`.
+- Diff view: old and new line numbers beside every line, and each hunk headed by "Hunk N : Lines X-Y" with its position in the file.
 
 ### Changed
 - CI uses `actions/checkout@v7` and `actions/setup-python@v7` (Node.js 24).
