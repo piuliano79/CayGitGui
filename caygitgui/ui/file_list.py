@@ -165,6 +165,14 @@ class FileStatusView(QWidget):
         self.commit_btn = QPushButton(_("Commit"))
         self.commit_btn.setDefault(True)
         self.commit_btn.clicked.connect(self.commit)
+        # Wide enough for the longer label, so toggling the checkbox doesn't resize it.
+        widths = []
+        for label in (_("Commit and push"), _("Commit")):
+            self.commit_btn.setText(label)
+            widths.append(self.commit_btn.sizeHint().width())
+        # plus some breathing room around the text
+        self.commit_btn.setMinimumWidth(max(widths) + 2 * self.commit_btn.fontMetrics().horizontalAdvance("M"))
+        self.push_after.toggled.connect(self._update_commit_label)
         self.author_label = QLabel()
         self.author_label.setStyleSheet("color: gray")
 
@@ -388,6 +396,9 @@ class FileStatusView(QWidget):
         # The commit is made even if the push after it fails: the message is not needed any more.
         self.message.clear()
         self.amend.setChecked(False)
+
+    def _update_commit_label(self) -> None:
+        self.commit_btn.setText(_("Commit and push") if self.push_after.isChecked() else _("Commit"))
 
     def commit(self) -> None:
         msg = self.message.toPlainText().strip()

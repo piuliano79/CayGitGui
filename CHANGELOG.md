@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Diff view: old and new line numbers beside every line, and each hunk headed by "Hunk N : Lines X-Y" with its position in the file.
 
 ### Changed
+- The commit button reads "Commit and push" while "Push changes immediately" is checked; its width stays the same.
 - CI uses `actions/checkout@v7` and `actions/setup-python@v7` (Node.js 24).
 
 ## [0.2.0] - 2026-12-02
