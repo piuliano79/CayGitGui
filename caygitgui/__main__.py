@@ -39,6 +39,7 @@ def main() -> int:
         if os.path.isdir(arg):
             win.open_repo(arg)
     win.show()
+    win.check_updates()
     return app.exec()
 
 

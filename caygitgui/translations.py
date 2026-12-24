@@ -626,4 +626,29 @@ TRANSLATIONS: dict[str, tuple[str, str, str, str]] = {
         "Masquer le panneau (menu Affichage pour le réafficher)",
         "Ocultar el panel (menú Ver para mostrarlo de nuevo)",
         "Bereich ausblenden (über das Menü Ansicht wieder einblenden)"),
+
+    # -- updates -----------------------------------------------------------
+    "Update available": ("Aggiornamento disponibile", "Mise à jour disponible", "Actualización disponible", "Aktualisierung verfügbar"),
+    "{app} {new} is available (installed: {old}). Install it now?": (
+        "È disponibile {app} {new} (installata: {old}). Installarla ora?",
+        "{app} {new} est disponible (version installée : {old}). L'installer maintenant ?",
+        "{app} {new} está disponible (instalada: {old}). ¿Instalarla ahora?",
+        "{app} {new} ist verfügbar (installiert: {old}). Jetzt installieren?"),
+    "Updating {app}…": ("Aggiornamento di {app}…", "Mise à jour de {app}…", "Actualizando {app}…", "{app} wird aktualisiert…"),
+    "The new version was downloaded and verified, but it has to be installed by hand:\n{path}": (
+        "La nuova versione è stata scaricata e verificata, ma va installata a mano:\n{path}",
+        "La nouvelle version a été téléchargée et vérifiée, mais elle doit être installée manuellement :\n{path}",
+        "La nueva versión se ha descargado y verificado, pero hay que instalarla a mano:\n{path}",
+        "Die neue Version wurde heruntergeladen und geprüft, muss aber von Hand installiert werden:\n{path}"),
+    "Update installed": ("Aggiornamento installato", "Mise à jour installée", "Actualización instalada", "Aktualisierung installiert"),
+    "Restart {app} now to use the new version?": (
+        "Riavviare {app} ora per usare la nuova versione?",
+        "Redémarrer {app} maintenant pour utiliser la nouvelle version ?",
+        "¿Reiniciar {app} ahora para usar la nueva versión?",
+        "{app} jetzt neu starten, um die neue Version zu verwenden?"),
+    "Update failed: it will be tried again later.": (
+        "Aggiornamento non riuscito: verrà ritentato più tardi.",
+        "Échec de la mise à jour : nouvel essai plus tard.",
+        "La actualización ha fallado: se reintentará más tarde.",
+        "Aktualisierung fehlgeschlagen: Es wird später erneut versucht."),
 }
