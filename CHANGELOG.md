@@ -5,7 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
+- Updates: at start cayGitGui looks for a newer build on the build server of the local network (`info.json`),
+  offers it, verifies its sha256 and installs it. If the server does not answer, nothing happens.
 - Screenshots in the README, regenerated with `tools/screenshots.py`.
 - `CHANGELOG.md` and `CONTRIBUTING.md`.
 - Diff view: old and new line numbers beside every line, and each hunk headed by "Hunk N : Lines X-Y" with its position in the file.
@@ -46,5 +50,6 @@ First public release.
 - The credential helper script lives in a folder that must belong to the user and be private;
   a folder created by someone else is never used.
 
-[Unreleased]: https://github.com/piuliano79/CayGitGui/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/piuliano79/CayGitGui/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/piuliano79/CayGitGui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/piuliano79/CayGitGui/releases/tag/v0.2.0

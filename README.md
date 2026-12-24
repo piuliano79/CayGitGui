@@ -69,6 +69,14 @@ This creates the `~/.local/bin/caygitgui` command, the icon and a `cayGitGui` en
 from which you can add it to your panel/dock. After changing the code, run `./install.sh` again to update.
 To remove it: `./install.sh --uninstall`.
 
+### Updates
+
+At start, an installed copy looks for a newer build at `http://192.168.1.2:8098/CayGitGui/ultima/` (the author's build server,
+reachable only from its local network or VPN) and offers to install it. If the server does not answer, the app simply starts.
+The address is `UPDATE_URL` in `caygitgui/update.py`. The Linux build must be an archive (`.tar.gz`, `.zip`…) of this repository,
+with `install.sh` in it; any other kind of file is downloaded and verified, but left to install by hand.
+A copy run from a git checkout never looks for updates.
+
 ## Running without installing
 
 ```bash

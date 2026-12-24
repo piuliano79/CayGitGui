@@ -45,6 +45,7 @@ To check the interface in another language: `TEST_LANG=it python3 -m unittest te
 | `caygitgui/git/errors.py` | Plain-language explanations of common git errors. |
 | `caygitgui/ui/` | The PyQt6 interface: main window, repository tab, sidebar, history, file status, progress window. |
 | `caygitgui/askpass.py` | The small dialog git and ssh call to ask for credentials. |
+| `caygitgui/update.py` | Looks for, verifies and installs updates from the build server. |
 | `caygitgui/translations.py` | All translations. |
 | `tests/` | Backend tests (`test_git.py`), UI tests (`test_ui.py`), translation checks (`test_i18n.py`). |
 | `tools/screenshots.py` | Regenerates the README screenshots from a made-up demo repository. |
@@ -68,7 +69,9 @@ To add a language, add it to `LANGUAGES` and `_COLUMNS` in `caygitgui/i18n.py` a
 - Keep each pull request about one thing, and describe what changes for the user.
 - Add or update tests for what you change; UI behaviour can be tested off-screen like the existing tests in `tests/test_ui.py`.
 - If the interface changes visibly, run `python3 tools/screenshots.py` and commit the new pictures.
-- Add a line to the *Unreleased* section of `CHANGELOG.md`.
+- If the app changes, increase the version in both `caygitgui/__init__.py` and `pyproject.toml`:
+  installed copies are offered an update only when the version is higher.
+- Describe the change in `CHANGELOG.md`, under the new version (or *Unreleased* if the app itself does not change).
 - New source files start with the two license lines used by the existing ones:
   `# SPDX-License-Identifier: GPL-3.0-or-later` and the copyright line.
 

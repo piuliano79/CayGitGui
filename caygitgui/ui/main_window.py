@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 import sys
 
-from PyQt6.QtCore import QEvent, QProcess, QSettings, QSize, Qt, QUrl, pyqtSignal
+from PyQt6.QtCore import QEvent, QProcess, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices, QIcon, QKeySequence
 from PyQt6.QtWidgets import (
     QApplication, QComboBox, QDialog, QDialogButtonBox, QDockWidget, QFileDialog, QFormLayout,
@@ -15,10 +15,10 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from .. import APP_NAME, DONATE_URL, __version__
+from .. import APP_NAME, DONATE_URL, __version__, update
 from ..git.repo import GitCancelled, GitError, Repository, clone_repo, init_repo
 from ..i18n import LANGUAGES, _, current_language
-from .common import ask, confirm, run_operation, show_error
+from .common import ask, confirm, run_async, run_operation, show_error
 from .icons import BLUE, app_pixmap, icon
 from .repo_widget import RepoWidget
 
@@ -79,6 +79,10 @@ class _DockTitle(QWidget):
 
     def _toggle_float(self) -> None:
         self.dock.setFloating(not self.dock.isFloating())
+
+
+# A failed update is tried again once after this time, then at the next start.
+UPDATE_RETRY_MS = 10 * 60 * 1000
 
 
 def app_settings() -> QSettings:
@@ -631,12 +635,53 @@ class MainWindow(QMainWindow):
                _("Restart now")):
             self.restart()
 
-    def restart(self) -> None:
+    # -- updates -----------------------------------------------------------
+    def check_updates(self, retry: bool = True) -> None:
+        """Called once at start: offers a newer version, stays silent in every other case."""
+        if not update.from_source_tree():
+            run_async(update.check, lambda found: self._offer_update(found, retry))
+
+    def _offer_update(self, found: update.Update | None, retry: bool) -> None:
+        if found is None or not self.isVisible():
+            return
+        if not ask(self, _("Update available"),
+                   _("{app} {new} is available (installed: {old}). Install it now?").format(
+                       app=APP_NAME, new=found.version, old=__version__), _("Update")):
+            return
+        self._on_busy(True, _("Updating {app}…").format(app=APP_NAME))
+        folder = (QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
+                  or os.path.expanduser("~"))
+        run_async(lambda: update.download_and_install(found, folder), self._update_done,
+                  lambda exc: self._update_failed(retry))
+
+    def _update_done(self, saved: str | None) -> None:
+        if saved is not None:
+            self._on_busy(False, "")
+            QMessageBox.information(self, _("Update available"), _(
+                "The new version was downloaded and verified, but it has to be installed by hand:\n{path}")
+                .format(path=saved))
+            return
+        self._on_busy(False, _("Update installed"))
+        if ask(self, _("Update installed"), _("Restart {app} now to use the new version?").format(app=APP_NAME),
+               _("Restart now")):
+            self.restart(update.launcher())
+
+    def _update_failed(self, retry: bool) -> None:
+        self._on_busy(False, _("Update failed: it will be tried again later."))
+        if retry:   # reads info.json again: the build may have been replaced meanwhile
+            timer = QTimer(self, singleShot=True, interval=UPDATE_RETRY_MS)
+            timer.timeout.connect(lambda: self.check_updates(retry=False))
+            timer.start()
+
+    def restart(self, command: str | None = None) -> None:
         self.close()
         if self.isVisible():   # close was cancelled
             return
-        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        QProcess.startDetached(sys.executable, ["-m", "caygitgui"], root)
+        if command:
+            QProcess.startDetached(command, [])
+        else:
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            QProcess.startDetached(sys.executable, ["-m", "caygitgui"], root)
         QApplication.quit()
 
     def _about(self) -> None:
